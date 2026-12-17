@@ -53,7 +53,18 @@ echo "Configuring git to safely read metadata from repository..."
 git config --global --add safe.directory /github/workspace
 
 echo "Building TechDocs from Markdown for entity '$ENTITY_NAMESPACE/$ENTITY_KIND/$ENTITY_NAME'"
-techdocs-cli build --verbose --no-docker --dangerouslyAllowAdditionalExtensions mkpatcher
+DEFAULT_PLUGINS=()
+
+while IFS= read -r plugin; do
+	DEFAULT_PLUGINS+=("$plugin")
+done < <(/get_supported_mkdocs_plugins.sh mkdocs.yml)
+
+BUILD_ARGS=(--verbose --no-docker --dangerouslyAllowAdditionalExtensions mkpatcher)
+if [ "${#DEFAULT_PLUGINS[@]}" -gt 0 ]; then
+	BUILD_ARGS+=(--defaultPlugin "${DEFAULT_PLUGINS[@]}")
+fi
+
+techdocs-cli build "${BUILD_ARGS[@]}"
 
 if [ $? -eq 0 ]; then
 	echo "Successfully built content. Continuing."

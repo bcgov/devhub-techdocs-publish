@@ -29,4 +29,5 @@ jobs:
 
       - name: Test with pytest
         run: |
+          chmod +x get_supported_mkdocs_plugins.sh
           pytest

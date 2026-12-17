@@ -32,7 +32,7 @@ RUN apk add curl && \
 
 COPY .htmltest.yml /.htmltest.yml
 COPY entrypoint.sh /entrypoint.sh
-COPY get_supported_mkdocs_plugins.sh /get_supported_mkdocs_plugins.sh
+COPY get_supported_mkdocs_plugins.py /get_supported_mkdocs_plugins.py
 COPY mkpatcher_scripts /mkpatcher_scripts
 
 # arbitrary, non-root user for runtime

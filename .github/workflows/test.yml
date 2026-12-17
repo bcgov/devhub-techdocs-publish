@@ -25,9 +25,8 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pytest
+          pip install pytest PyYAML
 
       - name: Test with pytest
         run: |
-          chmod +x get_supported_mkdocs_plugins.sh
           pytest

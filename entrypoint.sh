@@ -57,7 +57,7 @@ DEFAULT_PLUGINS=()
 
 while IFS= read -r plugin; do
 	DEFAULT_PLUGINS+=("$plugin")
-done < <(/get_supported_mkdocs_plugins.sh mkdocs.yml)
+done < <(/get_supported_mkdocs_plugins.py mkdocs.yml)
 
 BUILD_ARGS=(--verbose --no-docker --dangerouslyAllowAdditionalExtensions mkpatcher)
 if [ "${#DEFAULT_PLUGINS[@]}" -gt 0 ]; then

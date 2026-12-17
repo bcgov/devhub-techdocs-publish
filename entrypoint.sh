@@ -39,13 +39,21 @@ export AWS_ACCESS_KEY_ID="$INPUT_S3_ACCESS_KEY_ID"
 export AWS_SECRET_ACCESS_KEY="$INPUT_S3_SECRET_ACCESS_KEY"
 export AWS_REGION="$INPUT_S3_REGION"
 
+# Mask sensitive values in GitHub Actions logs
+if [ -n "$GITHUB_OUTPUT" ]; then
+	echo "::add-mask::${AWS_ACCESS_KEY_ID}"
+	echo "::add-mask::${AWS_SECRET_ACCESS_KEY}"
+	echo "::add-mask::${AWS_ENDPOINT}"
+	echo "::add-mask::${TECHDOCS_S3_BUCKET_NAME}"
+fi
+
 ENTITY_PATH="$ENTITY_NAMESPACE/$ENTITY_KIND/$ENTITY_NAME"
 
-echo "Adjusting ownership of repo contents so git metadata can be read by 'git-revision-date-localized' mkdocs plugin..."
-chown -R root /github/workspace
+echo "Configuring git to safely read metadata from repository..."
+git config --global --add safe.directory /github/workspace
 
 echo "Building TechDocs from Markdown for entity '$ENTITY_NAMESPACE/$ENTITY_KIND/$ENTITY_NAME'"
-techdocs-cli build --verbose --no-docker
+techdocs-cli build --verbose --no-docker --defaultPlugin git-revision-date-localized techdocs-core ezlinks macros
 
 if [ $? -eq 0 ]; then
 	echo "Successfully built content. Continuing."
@@ -85,31 +93,23 @@ if [ $PREVIEW ]; then
 	techdocs-cli serve --verbose --no-docker
 fi
 
-if [ $PUBLISH ]
+if [ "$PUBLISH" ]
 then
 	echo "Publishing TechDocs to DevHub..."
 
-	echo "Bucket : $TECHDOCS_S3_BUCKET_NAME"
-	echo "Dev root path(var): $TECHDOCS_S3_DEV_ROOT_PATH"
 	echo "Entity path: $ENTITY_PATH"
-    echo "Endpoint: $AWS_ENDPOINT"
     echo "Region: $AWS_REGION"
 
     if [ -z "$AWS_ACCESS_KEY_ID" ]
     then
     	echo "AWS_ACCESS_KEY_ID is NOT set!"
 		exit 1
-	else
-		echo "AWS_ACCESS_KEY_ID is set!"
 	fi
 
 	if [ -z "$AWS_SECRET_ACCESS_KEY" ]
 	then
 		echo "AWS_SECRET_ACCESS_KEY is NOT set!"
 		exit 1
-
-	else
-		echo "AWS_SECRET_ACCESS_KEY is set!"
 	fi
 
 	echo "Publishing TechDocs to DEV..."

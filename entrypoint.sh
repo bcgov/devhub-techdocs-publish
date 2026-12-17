@@ -53,7 +53,7 @@ echo "Configuring git to safely read metadata from repository..."
 git config --global --add safe.directory /github/workspace
 
 echo "Building TechDocs from Markdown for entity '$ENTITY_NAMESPACE/$ENTITY_KIND/$ENTITY_NAME'"
-techdocs-cli build --verbose --no-docker --defaultPlugin git-revision-date-localized techdocs-core ezlinks macros --dangerouslyAllowAdditionalExtensions mkpatcher
+techdocs-cli build --verbose --no-docker --dangerouslyAllowAdditionalExtensions mkpatcher
 
 if [ $? -eq 0 ]; then
 	echo "Successfully built content. Continuing."

@@ -22,7 +22,11 @@ def get_supported_plugins(config_path: Path) -> list[str]:
 
     try:
         with config_path.open("r", encoding="utf-8") as config_file:
-            config = yaml.safe_load(config_file)
+            class PluginNameLoader(yaml.SafeLoader):
+                pass
+
+            PluginNameLoader.add_constructor(None, lambda loader, node: None)
+            config = yaml.load(config_file, Loader=PluginNameLoader)
     except yaml.YAMLError as error:
         print(
             f"Invalid YAML in MkDocs configuration: {error}",

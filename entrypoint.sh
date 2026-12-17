@@ -55,9 +55,14 @@ git config --global --add safe.directory /github/workspace
 echo "Building TechDocs from Markdown for entity '$ENTITY_NAMESPACE/$ENTITY_KIND/$ENTITY_NAME'"
 DEFAULT_PLUGINS=()
 
+MKDOCS_CONFIG=mkdocs.yml
+if [ -f mkdocs.yaml ]; then
+	MKDOCS_CONFIG=mkdocs.yaml
+fi
+
 while IFS= read -r plugin; do
 	DEFAULT_PLUGINS+=("$plugin")
-done < <(/get_supported_mkdocs_plugins.sh mkdocs.yml)
+done < <(/get_supported_mkdocs_plugins.sh "$MKDOCS_CONFIG")
 
 BUILD_ARGS=(--verbose --no-docker --dangerouslyAllowAdditionalExtensions mkpatcher)
 if [ "${#DEFAULT_PLUGINS[@]}" -gt 0 ]; then

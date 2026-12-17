@@ -117,7 +117,7 @@ then
                 --storage-name "$TECHDOCS_S3_BUCKET_NAME" \
                 --entity "$ENTITY_PATH" \
                 --awsEndpoint "$AWS_ENDPOINT" \
-                --awsS3ForcePathStyle true \
+                --awsS3ForcePathStyle \
                 --awsBucketRootPath "$TECHDOCS_S3_DEV_ROOT_PATH"
 
 	# only publish to prod (root) folder of bucket if PRODUCTION input is true
@@ -128,7 +128,7 @@ then
                     --storage-name "$TECHDOCS_S3_BUCKET_NAME" \
                     --entity "$ENTITY_PATH" \
                     --awsEndpoint "$AWS_ENDPOINT" \
-                    --awsS3ForcePathStyle true
+                    --awsS3ForcePathStyle
 	else
 		echo "Not publishing TechDocs to PROD."
 	fi

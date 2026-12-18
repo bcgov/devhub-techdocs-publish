@@ -17,7 +17,7 @@ COPY requirements.txt /requirements.txt
 # install techdocs dependencies into the virtualenv created above then install node dependency
 RUN \
 /.virtualenvs/techdocs/bin/pip install -r /requirements.txt && \
-npm install -g @techdocs/cli@1.9.0 && \
+npm install -g @techdocs/cli@1.9.0 @backstage/plugin-techdocs-node@1.14.6 && \
 mkdir /mkpatcher_scripts
 
 # install `htmltest` for testing links and other things within generated HTML

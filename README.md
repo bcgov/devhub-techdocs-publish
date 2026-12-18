@@ -34,6 +34,26 @@ The image can also be built locally using the following command, or equivalent i
 podman build --tag=devhub-publisher .
 ```
 
+#### SwissSign certificates
+
+The image downloads SwissSign Gold G2 and the SwissSign RSA TLS Root CA 2022 - 1
+cross-signed by Gold G2 at build time from SwissSign's HTTPS certificate-distribution
+endpoints. 
+
+The [Dockerfile](./Dockerfile) pins each certificate's SHA-256 DER fingerprint and
+verifies the root's self-signature, the cross-signed certificate's signature, and
+both certificates' validity periods before installing them. Download, fingerprint,
+or certificate verification failures stop the build. These certificates expire
+in October 2036 and September 2036, respectively; replacements require reviewed
+URL and fingerprint updates. The cross-signed certificate has the same subject
+and public key as the self-signed RSA TLS root.
+
+Certificates are installed with `update-ca-certificates` for system clients
+(including `htmltest`) and exposed through `NODE_EXTRA_CA_CERTS` for the Node.js
+TechDocs/S3 publisher. Existing trust anchors and TLS verification remain enabled.
+The object store must still serve its leaf certificate and issuing intermediate.
+See [SwissSign's CA documentation](https://www.swisssign.com/en/support/ca-prod).
+
 ### Testing
 
 To test that the image is working as expected, you can run the locally-built image (see [local build](#locally)) using the instructions below.

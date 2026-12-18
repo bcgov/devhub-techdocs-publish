@@ -1,6 +1,5 @@
 **/*
 !entrypoint.sh
-!get_supported_mkdocs_plugins.py
 !mkpatcher_scripts
 !requirements.txt
 !.htmltest.yml

@@ -49,27 +49,11 @@ fi
 
 ENTITY_PATH="$ENTITY_NAMESPACE/$ENTITY_KIND/$ENTITY_NAME"
 
-echo "Configuring git to safely read metadata from repository..."
-git config --global --add safe.directory /github/workspace
+echo "Adjusting ownership of repo contents so git metadata can be read by 'git-revision-date-localized' mkdocs plugin..."
+chown -R root /github/workspace
 
 echo "Building TechDocs from Markdown for entity '$ENTITY_NAMESPACE/$ENTITY_KIND/$ENTITY_NAME'"
-DEFAULT_PLUGINS=()
-
-MKDOCS_CONFIG=mkdocs.yml
-if [ -f mkdocs.yaml ]; then
-	MKDOCS_CONFIG=mkdocs.yaml
-fi
-
-while IFS= read -r plugin; do
-	DEFAULT_PLUGINS+=("$plugin")
-done < <(/get_supported_mkdocs_plugins.py "$MKDOCS_CONFIG")
-
-BUILD_ARGS=(--verbose --no-docker --dangerouslyAllowAdditionalExtensions mkpatcher)
-if [ "${#DEFAULT_PLUGINS[@]}" -gt 0 ]; then
-	BUILD_ARGS+=(--defaultPlugin "${DEFAULT_PLUGINS[@]}")
-fi
-
-techdocs-cli build "${BUILD_ARGS[@]}"
+techdocs-cli build --verbose --no-docker
 
 if [ $? -eq 0 ]; then
 	echo "Successfully built content. Continuing."
@@ -133,7 +117,7 @@ then
                 --storage-name "$TECHDOCS_S3_BUCKET_NAME" \
                 --entity "$ENTITY_PATH" \
                 --awsEndpoint "$AWS_ENDPOINT" \
-                --awsS3ForcePathStyle \
+                --awsS3ForcePathStyle true \
                 --awsBucketRootPath "$TECHDOCS_S3_DEV_ROOT_PATH"
 
 	# only publish to prod (root) folder of bucket if PRODUCTION input is true
@@ -144,7 +128,7 @@ then
                     --storage-name "$TECHDOCS_S3_BUCKET_NAME" \
                     --entity "$ENTITY_PATH" \
                     --awsEndpoint "$AWS_ENDPOINT" \
-                    --awsS3ForcePathStyle
+                    --awsS3ForcePathStyle true
 	else
 		echo "Not publishing TechDocs to PROD."
 	fi

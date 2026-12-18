@@ -4,3 +4,4 @@
 !requirements.txt
 !.htmltest.yml
 /site
+!/certs/SwissSignRootCert-Dec-2026.crt

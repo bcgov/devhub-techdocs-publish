@@ -34,11 +34,19 @@ The image can also be built locally using the following command, or equivalent i
 podman build --tag=devhub-publisher .
 ```
 
+#### SwissSign certificates
+
+The [Dockerfile](./Dockerfile) copies the SwissSign CA bundle from [`certs/SwissSignRootCert-Dec-2026.crt`](./certs/SwissSignRootCert-Dec-2026.crt), and installs it in the system trust store.
+
+**Certificate replacement requires a reviewed update to this repository file.**
+
+Certificates are installed with `update-ca-certificates` for system clients and exposed through `NODE_EXTRA_CA_CERTS` for the Node.js TechDocs/S3 publisher. The object store must still serve its leaf certificate and issuing intermediate. See [SwissSign's CA documentation](https://www.swisssign.com/en/support/ca-prod).
+
 ### Testing
 
 To test that the image is working as expected, you can run the locally-built image (see [local build](#locally)) using the instructions below.
 
-> Note: these instructions only user the build and preview functionality of the image. The publishing functions require additional credentials. Contact the developers on the Developer Experience team for guidance on testing publishing locally.
+> Note: these instructions only use the build and preview functionality of the image. The publishing functions require additional credentials. Contact the developers on the Developer Experience team for guidance on testing publishing locally.
 
 ```shell
 podman run -it -p 3000:3000 -v $(pwd):/github/workspace devhub-publisher preview
